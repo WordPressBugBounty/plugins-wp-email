@@ -3,8 +3,8 @@ Contributors: GamerZ
 Donate link: https://lesterchan.net/site/donation/  
 Tags: email, e-mail, wp-email, mail, recommend  
 Requires at least: 6.8  
-Tested up to: 7.0  
-Stable tag: 3.0.0  
+Tested up to: 7.2  
+Stable tag: 3.0.1  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -33,7 +33,7 @@ I spent most of my free time creating, updating, maintaining and supporting thes
 1. Install and activate the plugin.
 1. Re-save your permalinks at `WP-Admin -> Settings -> Permalinks -> Save Changes`, so the e-mail endpoint is registered.
 1. Decide where the link appears: type `[email_link]` into a post, or call `email_link()` in your theme. Usage below covers both.
-1. Templates and options are at `WP-Admin -> E-Mail -> E-Mail Settings`, and every message sent is listed under `E-Mail Logs`.
+1. Templates and options are at `WP-Admin -> WP-EMail -> Settings`, and every message sent is listed under `WP-Admin -> WP-EMail -> Logs`.
 
 ## Usage
 The plugin works as soon as it is activated. All you have to decide is where the e-mail link appears.
@@ -62,7 +62,7 @@ Use one or the other, not both, or the link appears twice.
 
 If the link is there but clicking it gives a 404, re-save your permalinks under `WP-Admin -> Settings -> Permalinks`. The plugin registers its `/email/` endpoint on activation, but a site with unusual rewrite rules can need the nudge.
 
-Everything else is configured under `WP-Admin -> E-Mail -> Settings`, which has two tabs: **Settings** for the link, the form and delivery, and **Templates** for the eight message templates. The log of what has been sent is under `WP-Admin -> E-Mail -> Manage E-Mail`.
+Everything else is configured under `WP-Admin -> WP-EMail -> Settings`, which has two tabs: **Settings** for the link, the form and delivery, and **Templates** for the eight message templates. The log of what has been sent is under `WP-Admin -> WP-EMail -> Logs`.
 
 ### Filters
 Use `wp_email_capability` to hand a screen to a capability other than the default. The logs screen is gated on `manage_email` and the settings screen on `manage_options`:
@@ -94,7 +94,7 @@ Through `wp_mail()`, so it uses whatever WordPress itself is configured to use. 
 Edit the **E-Mail Link Template** under `WP-Admin -> E-Mail -> Settings`. It is the whole of the link's markup, and it ships as:
 
 ~~~
-<a href="%EMAIL_URL%" data-wp-email-popup="%EMAIL_POPUP%" title="Email This %POST_TYPE%" rel="nofollow">%EMAIL_ICON% Email This %POST_TYPE%</a>
+<a data-wp-email-popup="%EMAIL_POPUP%" href="%EMAIL_URL%" rel="nofollow" title="Email This %POST_TYPE%">%EMAIL_ICON% Email This %POST_TYPE%</a>
 ~~~
 
 Four variables are available:
@@ -200,11 +200,14 @@ Two option rows — `wp_email_options` for the settings and `wp_email_version` f
 
 1. E-Mail -> Settings, covering the link, the form, the checks and delivery
 2. The Templates tab, holding all eight templates: the page, the message itself, and what a visitor is told when a send succeeds or fails
-3. E-Mail -> Manage E-Mail, the log of what was sent, to whom, and whether it arrived
+3. WP-EMail -> Logs, the log of what was sent, to whom, and whether it arrived
 4. The e-mail link in a post, placed with the shortcode
 5. The form behind the link, with its image verification
 
 ## Changelog
+### 3.0.1
+* FIXED: The verification image was shown at 55x15 whatever size it was drawn at, which made it too small to read. It is larger now, and shown at its full size
+
 ### 3.0.0
 * FIXED: Uninstalling left one flood record behind per address that had sent recently. They expire on their own, but until they did the site was still counting down a cooldown for a plugin that was no longer installed
 * FIXED: Every render of the form minted a ten-minute verification challenge, and rendering it is free and needs no account — so a request loop grew `wp_options` by two rows a time with nothing to stop it. A visitor may now hold ten live challenges at once, which is far more than anyone with several tabs open needs and far fewer than a loop wants. Collapsing to one challenge per visitor would have bounded it too, and would have brought back the bug 3.0.0 fixed, where opening a second form invalidated the first
